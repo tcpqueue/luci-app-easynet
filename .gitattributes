@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.svg text
+vendor/* linguist-vendored
+root/usr/lib/easynet/LICENSE.QRCode linguist-vendored
+*.csv text

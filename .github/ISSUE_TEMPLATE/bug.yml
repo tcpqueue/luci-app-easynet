@@ -1,0 +1,28 @@
+name: 故障报告
+description: 报告可复现的界面、路由或设备接入问题
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 请先脱敏。勿上传配置文件、二维码、密钥、完整日志或未公开安全问题。
+  - type: input
+    id: versions
+    attributes:
+      label: 插件、固件版本与架构
+      placeholder: 1.5.0-r1 / ImmortalWrt 25.12.2 / x86_64
+    validations:
+      required: true
+  - type: textarea
+    id: path
+    attributes:
+      label: 网络路径与复现步骤
+      description: 使用示例网段。说明来源、目标、接入协议和相关互访开关。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果与实际结果
+      description: 提供脱敏的关键现象，并列出已经检查过的项目。
+    validations:
+      required: true
