@@ -1,0 +1,34 @@
+name: Repository checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build pinned ucode interpreter
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libjson-c-dev pkg-config zstd
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' -fsSL --retry 3 'https://sources.openwrt.org/ucode-2026.01.16~85922056.tar.zst' -o ucode.tar.zst
+          echo '8c6f586f90e704827dc8736bf3726d15989a978c6a726a52d51e33f8019403b6  ucode.tar.zst' | sha256sum -c -
+          mkdir ucode-src
+          tar -xf ucode.tar.zst -C ucode-src --strip-components=1
+          cmake -S ucode-src -B ucode-build
+          cmake --build ucode-build --target ucode -j2
+          echo "$RUNNER_TEMP/ucode-build" >> "$GITHUB_PATH"
+      - name: Test package, LuCI, ACL, recorded matrix and route planner
+        run: REQUIRE_UCODE=1 ./scripts/check.sh
